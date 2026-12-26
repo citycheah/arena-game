@@ -351,8 +351,13 @@ body {
   display: grid;
   place-items: safe center;
   padding: clamp(12px, 2.2vmin, 24px);
-  background: rgba(3, 6, 14, 0.56);
-  backdrop-filter: blur(5px);
+  background: rgba(3, 6, 14, 0.42);
+  backdrop-filter: blur(4px);
+}
+
+#title-screen {
+  background: rgba(3, 6, 14, 0.24);
+  backdrop-filter: blur(1.5px);
 }
 
 .panel {
@@ -529,13 +534,27 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 8px 6px;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 8px;
   border-radius: 8px;
-  background: rgba(15, 23, 42, 0.48);
-  border: 1px solid rgba(148, 163, 184, 0.12);
+  background: rgba(15, 23, 42, 0.56);
+  border: 1px solid rgba(148, 163, 184, 0.16);
   font-size: 11px;
   color: var(--muted);
+}
+
+.ctrl-keys {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.ctrl-sep {
+  color: var(--muted);
+  font-size: 10px;
 }
 
 kbd {

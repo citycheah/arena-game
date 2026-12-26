@@ -211,11 +211,11 @@ export function pickEnemyKindForTime(state: GameState): EnemyKind {
 
 export function getSpawnRate(elapsedTime: number): number {
   if (elapsedTime >= BOSS_SPAWN_TIME) return 0.45;
-  if (elapsedTime < 30) return 1.25 + (elapsedTime / 30) * 0.55;
-  if (elapsedTime < 60) return 1.8 + ((elapsedTime - 30) / 30) * 0.55;
-  if (elapsedTime < 90) return 2.3 + ((elapsedTime - 60) / 30) * 0.5;
-  if (elapsedTime < 120) return 2.6 + ((elapsedTime - 90) / 30) * 0.4;
-  return Math.min(3.8, 3.0 + ((elapsedTime - 120) / 60) * 0.8);
+  if (elapsedTime < 30) return 1.55 + (elapsedTime / 30) * 0.6;
+  if (elapsedTime < 60) return 2.15 + ((elapsedTime - 30) / 30) * 0.6;
+  if (elapsedTime < 90) return 2.55 + ((elapsedTime - 60) / 30) * 0.45;
+  if (elapsedTime < 120) return 2.75 + ((elapsedTime - 90) / 30) * 0.35;
+  return Math.min(3.9, 3.1 + ((elapsedTime - 120) / 60) * 0.8);
 }
 
 export function updateSpawner(state: GameState, dt: number): void {
@@ -223,7 +223,7 @@ export function updateSpawner(state: GameState, dt: number): void {
 
   if (!state.minibossSpawned && state.elapsedTime >= MINIBOSS_SPAWN_TIME) {
     state.minibossSpawned = true;
-    const pos = pickSpawnPoint(state, 460, 560);
+    const pos = pickSpawnPoint(state, 440, 540);
     state.enemies.push(createEnemy(state, 'warden_miniboss', pos.x, pos.y));
     state.events.push({
       type: 'boss_spawn',
@@ -234,7 +234,7 @@ export function updateSpawner(state: GameState, dt: number): void {
 
   if (!state.bossSpawned && state.elapsedTime >= BOSS_SPAWN_TIME) {
     state.bossSpawned = true;
-    const pos = pickSpawnPoint(state, 480, 580);
+    const pos = pickSpawnPoint(state, 460, 560);
     state.enemies.push(createEnemy(state, 'overlord_boss', pos.x, pos.y));
     state.events.push({
       type: 'boss_spawn',
@@ -253,7 +253,7 @@ export function updateSpawner(state: GameState, dt: number): void {
   while (state.spawnAccumulator >= 1) {
     state.spawnAccumulator -= 1;
     if (regularCount < cap) {
-      const pos = pickSpawnPoint(state, 460, 640);
+      const pos = pickSpawnPoint(state, 400, 560);
       const kind = pickEnemyKindForTime(state);
       state.enemies.push(createEnemy(state, kind, pos.x, pos.y));
     }

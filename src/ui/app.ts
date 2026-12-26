@@ -378,12 +378,12 @@ export class GameApp {
     this.hudTimer.textContent = formatClock(this.state.elapsedTime);
     this.hudWave.textContent = this.state.bossSpawned ? 'BOSS' : `WAVE ${this.state.waveTier}`;
     this.hudScore.textContent = this.state.score.toLocaleString();
-    this.hudKills.textContent = `${this.state.kills} KILLS`;
+    this.hudKills.textContent = `${this.state.kills} ${this.state.kills === 1 ? 'KILL' : 'KILLS'}`;
 
     if (this.state.combo >= 2) {
       this.hudCombo.classList.remove('hidden');
       const mult = 1 + Math.min(2.0, (this.state.combo - 1) * 0.05);
-      this.hudCombo.textContent = `${this.state.combo}x (${mult.toFixed(2)}x)`;
+      this.hudCombo.textContent = `${this.state.combo} HIT · ${mult.toFixed(2)}×`;
     } else {
       this.hudCombo.classList.add('hidden');
     }

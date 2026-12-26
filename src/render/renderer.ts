@@ -43,7 +43,7 @@ export class GameRenderer {
   }
 
   private initAmbientNodes(): void {
-    const colors = ['rgba(0, 240, 255, 0.24)', 'rgba(0, 255, 157, 0.18)', 'rgba(255, 42, 109, 0.2)'];
+    const colors = ['rgba(0, 240, 255, 0.44)', 'rgba(0, 255, 157, 0.34)', 'rgba(255, 42, 109, 0.38)'];
     let seed = 0x51a7c9;
     const rand = (): number => {
       let t = (seed + 0x6d2b79f5) | 0;
@@ -219,7 +219,7 @@ export class GameRenderer {
     const bottom = Math.min(ARENA_HEIGHT - ARENA_PADDING, Math.ceil((camera.y + h * 0.5) / minor) * minor);
 
     // Minor grid lines.
-    ctx.strokeStyle = `rgba(0, 210, 255, ${0.065 + beatPulse * 0.035})`;
+    ctx.strokeStyle = `rgba(0, 210, 255, ${0.095 + beatPulse * 0.045})`;
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = left; x <= right; x += minor) {
@@ -237,8 +237,8 @@ export class GameRenderer {
     // Major sector lines.
     const mLeft = Math.max(ARENA_PADDING, Math.floor((camera.x - w * 0.5) / major) * major);
     const mTop = Math.max(ARENA_PADDING, Math.floor((camera.y - h * 0.5) / major) * major);
-    ctx.strokeStyle = `rgba(0, 240, 255, ${0.15 + beatPulse * 0.075})`;
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = `rgba(0, 240, 255, ${0.22 + beatPulse * 0.09})`;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
     for (let x = mLeft; x <= right; x += major) {
       ctx.moveTo(x, top);
@@ -251,10 +251,10 @@ export class GameRenderer {
     ctx.stroke();
 
     // Sector intersection nodes.
-    ctx.fillStyle = `rgba(0, 240, 255, ${0.32 + beatPulse * 0.28})`;
+    ctx.fillStyle = `rgba(0, 240, 255, ${0.46 + beatPulse * 0.3})`;
     for (let x = mLeft; x <= right; x += major) {
       for (let y = mTop; y <= bottom; y += major) {
-        ctx.fillRect(x - 2.5, y - 2.5, 5, 5);
+        ctx.fillRect(x - 3, y - 3, 6, 6);
       }
     }
 
@@ -383,6 +383,10 @@ export class GameRenderer {
     if (item.kind === 'xp') {
       ctx.rotate(this.animTime * 2.2 + item.id);
       const size = item.value >= 25 ? 7 : 5.5;
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.18)';
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 1.9, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = item.value >= 25 ? '#7ef9ff' : '#00f0ff';
       ctx.beginPath();
       ctx.moveTo(0, -size * 1.25);
@@ -396,6 +400,10 @@ export class GameRenderer {
       ctx.arc(0, 0, size * 0.35, 0, Math.PI * 2);
       ctx.fill();
     } else {
+      ctx.fillStyle = 'rgba(0, 255, 157, 0.22)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = '#00ff9d';
       ctx.beginPath();
       ctx.arc(0, 0, 8, 0, Math.PI * 2);
@@ -430,6 +438,10 @@ export class GameRenderer {
         ctx.save();
         ctx.translate(bx, by);
         ctx.rotate(angle + Math.PI * 0.5);
+        ctx.fillStyle = 'rgba(0, 255, 157, 0.2)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.fill();
         ctx.fillStyle = '#00ff9d';
         ctx.beginPath();
         ctx.moveTo(0, -16);
@@ -451,10 +463,18 @@ export class GameRenderer {
       ctx.restore();
     }
 
+    // Subtle soft cyan aura beneath player ship for focal clarity.
+    ctx.save();
+    ctx.fillStyle = 'rgba(0, 240, 255, 0.1)';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.radius + 19, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
     // Diegetic Dash cooldown ring directly beneath player.
     const dashReadyRatio = p.dashCooldown > 0 ? clamp(1 - p.dashCooldownTimer / p.dashCooldown, 0, 1) : 1;
     ctx.save();
-    ctx.strokeStyle = dashReadyRatio >= 1 ? 'rgba(0, 240, 255, 0.45)' : 'rgba(148, 163, 184, 0.28)';
+    ctx.strokeStyle = dashReadyRatio >= 1 ? 'rgba(0, 240, 255, 0.5)' : 'rgba(148, 163, 184, 0.3)';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.radius + 11, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * dashReadyRatio);
