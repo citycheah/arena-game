@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Pulse Grid — a fast-paced top-down neon sci-fi arena roguelite with chain lightning, orbiting blades, frost nova, dash-bombs, ricochet lasers, and a 3-minute multi-phase boss encounter."
+    />
+    <title>Pulse Grid — Neon Arena Survivors</title>
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="game-canvas" aria-label="Pulse Grid arena game canvas"></canvas>
+
+      <!-- Active Gameplay HUD -->
+      <section id="hud" class="hud hidden" aria-label="Game status HUD">
+        <div class="hud-top">
+          <div class="hud-cluster hud-left">
+            <div class="meter-row">
+              <span class="meter-label">HULL</span>
+              <div class="meter-track hp-track">
+                <div id="hud-hp-fill" class="meter-fill hp-fill"></div>
+              </div>
+              <span id="hud-hp-text" class="meter-value">100/100</span>
+            </div>
+            <div class="meter-row">
+              <span id="hud-lvl-badge" class="lvl-pill">LVL 1</span>
+              <div class="meter-track xp-track">
+                <div id="hud-xp-fill" class="meter-fill xp-fill"></div>
+              </div>
+              <span id="hud-dash-pill" class="dash-pill ready">DASH</span>
+            </div>
+          </div>
+
+          <div class="hud-cluster hud-center">
+            <div class="clock-row">
+              <span id="hud-timer" class="timer-value">00:00</span>
+              <span id="hud-wave" class="wave-badge">WAVE 1</span>
+            </div>
+            <div id="hud-boss-bar" class="boss-bar hidden" aria-label="Boss health">
+              <div class="boss-meta">
+                <span id="hud-boss-name" class="boss-name">NEXUS CORE // OMEGA</span>
+                <span id="hud-boss-phase" class="boss-phase">P1</span>
+              </div>
+              <div class="meter-track boss-track">
+                <div id="hud-boss-fill" class="meter-fill boss-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-cluster hud-right">
+            <div class="score-block">
+              <span class="stat-label">SCORE</span>
+              <span id="hud-score" class="score-value">0</span>
+            </div>
+            <div class="substats-row">
+              <span id="hud-combo" class="combo-pill hidden">x1</span>
+              <span id="hud-kills" class="kills-value">0 KILLS</span>
+              <button id="btn-hud-mute" type="button" class="icon-btn" title="Toggle Audio (M)" aria-label="Toggle Audio">
+                SFX ON
+              </button>
+              <button id="btn-hud-pause" type="button" class="icon-btn" title="Pause (P / Esc)" aria-label="Pause Game">
+                II
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="hud-upgrades" class="hud-upgrades" aria-label="Active upgrades"></div>
+      </section>
+
+      <!-- Title Overlay -->
+      <section id="title-screen" class="overlay" aria-labelledby="title-heading">
+        <div class="panel title-panel">
+          <p class="eyebrow">SECTOR 09 // SURVIVAL PROTOCOL</p>
+          <h1 id="title-heading" class="game-title">PULSE GRID</h1>
+          <p class="game-subtitle">Neon Arena Survivors</p>
+
+          <div class="title-records">
+            <div class="record-item">
+              <span class="record-label">HIGH SCORE</span>
+              <span id="title-highscore" class="record-value">0</span>
+            </div>
+            <div class="record-item">
+              <span class="record-label">BEST TIME</span>
+              <span id="title-besttime" class="record-value">00:00</span>
+            </div>
+            <div class="record-item">
+              <span class="record-label">VICTORIES</span>
+              <span id="title-victories" class="record-value">0</span>
+            </div>
+          </div>
+
+          <div class="title-actions">
+            <button id="btn-start" type="button" class="btn btn-primary">LAUNCH SORTIE</button>
+            <button id="btn-title-mute" type="button" class="btn btn-ghost">AUDIO: ON</button>
+          </div>
+
+          <div class="controls-grid" aria-label="Controls reference">
+            <div class="ctrl"><kbd>WASD</kbd> / <kbd>Arrows</kbd><span>Move</span></div>
+            <div class="ctrl"><kbd>Space</kbd><span>Phase Dash</span></div>
+            <div class="ctrl"><kbd>LMB</kbd><span>Manual Aim</span></div>
+            <div class="ctrl"><kbd>1-3</kbd><span>Pick Upgrade</span></div>
+            <div class="ctrl"><kbd>P</kbd> / <kbd>Esc</kbd><span>Pause</span></div>
+            <div class="ctrl"><kbd>M</kbd> / <kbd>R</kbd><span>Mute / Restart</span></div>
+          </div>
+
+          <p class="mission-note">Survive 03:00 to confront NEXUS CORE // OMEGA.</p>
+        </div>
+      </section>
+
+      <!-- Level-Up Upgrade Choice Overlay -->
+      <section id="levelup-screen" class="overlay hidden" aria-labelledby="levelup-heading">
+        <div class="panel levelup-panel">
+          <p class="eyebrow emerald">CORE LEVEL UP</p>
+          <h2 id="levelup-heading" class="modal-title">SELECT AUGMENT</h2>
+          <p id="levelup-sub" class="modal-subtitle">Level 2 reached — choose 1 stackable module</p>
+          <div class="upgrade-cards">
+            <button id="upgrade-card-0" type="button" class="upgrade-card"></button>
+            <button id="upgrade-card-1" type="button" class="upgrade-card"></button>
+            <button id="upgrade-card-2" type="button" class="upgrade-card"></button>
+          </div>
+          <p class="hint-line">Click a module or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></p>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="pause-screen" class="overlay hidden" aria-labelledby="pause-heading">
+        <div class="panel compact-panel">
+          <p class="eyebrow">SIMULATION HALTED</p>
+          <h2 id="pause-heading" class="modal-title">PAUSED</h2>
+          <div class="pause-stats">
+            <div><span class="record-label">TIME</span><span id="pause-time" class="record-value">00:00</span></div>
+            <div><span class="record-label">SCORE</span><span id="pause-score" class="record-value">0</span></div>
+            <div><span class="record-label">LEVEL</span><span id="pause-level" class="record-value">1</span></div>
+          </div>
+          <div class="vertical-actions">
+            <button id="btn-resume" type="button" class="btn btn-primary">RESUME</button>
+            <button id="btn-pause-restart" type="button" class="btn btn-secondary">RESTART SORTIE</button>
+            <button id="btn-pause-mute" type="button" class="btn btn-ghost">AUDIO: ON</button>
+            <button id="btn-pause-title" type="button" class="btn btn-ghost">RETURN TO TITLE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over / Victory Overlay -->
+      <section id="gameover-screen" class="overlay hidden" aria-labelledby="gameover-heading">
+        <div class="panel compact-panel">
+          <p id="gameover-eyebrow" class="eyebrow crimson">HULL BREACHED</p>
+          <h2 id="gameover-heading" class="modal-title">GAME OVER</h2>
+          <p id="gameover-newbest" class="newbest-badge hidden">NEW HIGH SCORE</p>
+
+          <div class="summary-grid">
+            <div class="summary-cell"><span class="record-label">SCORE</span><span id="end-score" class="record-value">0</span></div>
+            <div class="summary-cell"><span class="record-label">HIGH SCORE</span><span id="end-high" class="record-value">0</span></div>
+            <div class="summary-cell"><span class="record-label">SURVIVED</span><span id="end-time" class="record-value">00:00</span></div>
+            <div class="summary-cell"><span class="record-label">ELIMINATIONS</span><span id="end-kills" class="record-value">0</span></div>
+            <div class="summary-cell"><span class="record-label">LEVEL</span><span id="end-level" class="record-value">1</span></div>
+            <div class="summary-cell"><span class="record-label">WAVE</span><span id="end-wave" class="record-value">1</span></div>
+          </div>
+
+          <div class="vertical-actions">
+            <button id="btn-restart" type="button" class="btn btn-primary">PLAY AGAIN [R]</button>
+            <button id="btn-end-title" type="button" class="btn btn-ghost">TITLE SCREEN</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
